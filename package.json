@@ -68,7 +68,7 @@
     "typescript": "~6.0.2"
   },
   "dependencies": {
-    "@fastify/error": "^4.0.0",
+    "@fastify/error": "^5.0.0",
     "fastq": "^1.17.1"
   }
 }
