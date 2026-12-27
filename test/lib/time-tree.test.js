@@ -389,3 +389,26 @@ test('TimeTree does not untrack label if used by other node', t => {
   t.assert.ok(tree.tableLabel.has('root'))
   t.assert.ok(tree.tableLabel.has('child'))
 })
+
+test('TimeTree untracks the stopped node when labels collide', t => {
+  t.plan(4)
+
+  const tree = new TimeTree()
+  tree.start(null, 'root')
+  const first = tree.start('root', 'child')
+  const second = tree.start('root', 'child')
+
+  // The first of two same-labelled nodes stops while the second is
+  // still running: only the stopped node must be untracked.
+  tree.stop(first)
+
+  const tracked = tree.tableLabel.get('child')
+  t.assert.strictEqual(tracked.length, 1)
+  t.assert.strictEqual(tracked[0].id, second)
+
+  // A node nested under the still-running child attaches to it,
+  // not to the already finished one.
+  tree.start('child', 'grandchild')
+  t.assert.strictEqual(tree.root.nodes[0].nodes.length, 0)
+  t.assert.strictEqual(tree.root.nodes[1].nodes.length, 1)
+})
